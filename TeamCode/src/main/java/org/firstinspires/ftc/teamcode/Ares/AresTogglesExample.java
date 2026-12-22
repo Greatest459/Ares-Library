@@ -10,6 +10,9 @@ public class AresTogglesExample extends OpMode {
     Toggles toggles = new Toggles(); // Creating the toggles object
     double power;
 
+    StraightHoopla seperateClass = new StraightHoopla();
+    Toggles toggles2 = new Toggles();
+
     // Method used when the toggle state is on
     public void runMotor() {
         DcMotor foo = null; // placeholder, pretend this is a fully initialized DcMotor
@@ -34,11 +37,31 @@ public class AresTogglesExample extends OpMode {
     }
 
     @Override
-    public void loop() {
+    public void loop() { // IMPORTANT: depending on your case, you probably want to use .Set within the init() method
         this.power = 1000.0; // placeholder, assume this value changes every tick
         toggles.Set(this::runMotor); // This is how you pass in your created method
 
-        boolean rightTriggerPressed = gamepad1.right_trigger_pressed;
-        toggles.updateState(rightTriggerPressed);
+        boolean rightTriggerPressed = gamepad1.right_trigger_pressed; //we use this to check the state
+        toggles.updateState(rightTriggerPressed); //checking if state should update
+
+        toggles2.Set(seperateClass::OutsideClassMethod); //to call a method within another class/object
+        //you need a reference to the object and replace 'this' with the object reference
+
+        //note that you probably shouldn't re-set the same toggle object for 2 methods
+        toggles2.Set(() -> seperateClass.CallingMethodWithInputs(10));
+        // instead of packaging the
+
+    }
+}
+
+// outside class; you do NOT use "this::" for methods within here
+class StraightHoopla {
+    public double OutsideClassMethod() {
+        return 1.0;
+    }
+
+    public int CallingMethodWithInputs(int foo) {
+        foo += 5;
+        return foo;
     }
 }
